@@ -15,7 +15,7 @@ VediSMM для Directus добавляет endpoint extension, который о
 3. Сохраните `VEDISMM_API_TOKEN` в secret environment.
 4. Перезапустите Directus.
 
-Официальный маркетплейс: [Directus Marketplace](https://directus.io/marketplace).
+Официальный маркетплейс: [Directus Marketplace](https://directus.com/extensions).
 
 ## Публикация
 

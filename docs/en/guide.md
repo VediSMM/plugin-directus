@@ -15,7 +15,7 @@ VediSMM for Directus adds an endpoint extension that sends Directus items to Ved
 3. Set `VEDISMM_API_TOKEN` in your secret environment.
 4. Restart Directus.
 
-Official marketplace: [Directus Marketplace](https://directus.io/marketplace).
+Official marketplace: [Directus Marketplace](https://directus.com/extensions).
 
 ## Publishing
 

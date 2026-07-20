@@ -14,4 +14,4 @@ VediSMM связывает коллекции Directus с публикацией
 
 Для работы нужен аккаунт VediSMM и персональный токен доступа. VediSMM — внешний сервис для планирования и публикации контента в соцсетях.
 
-Маркетплейс: [Directus Marketplace](https://directus.io/marketplace).
+Маркетплейс: [Directus Marketplace](https://directus.com/extensions).

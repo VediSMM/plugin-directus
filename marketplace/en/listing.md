@@ -14,4 +14,4 @@ VediSMM connects Directus collections with social media publishing. Authenticate
 
 This extension requires a VediSMM account and a personal access token. VediSMM is an external service used to schedule and publish social media content.
 
-Marketplace URL: [Directus Marketplace](https://directus.io/marketplace).
+Marketplace URL: [Directus Marketplace](https://directus.com/extensions).
