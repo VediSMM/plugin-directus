@@ -1,0 +1,37 @@
+{
+  "name": "@vedismm/directus-extension-vedismm",
+  "version": "1.0.0",
+  "description": "Send Directus items to VediSMM drafts and publish queues.",
+  "license": "MIT",
+  "main": "src/index.js",
+  "directus:extension": {
+    "type": "endpoint",
+    "path": "src/index.js",
+    "source": "src/index.js",
+    "host": "^10.10.0 || ^11.0.0"
+  },
+  "keywords": [
+    "directus",
+    "directus-extension",
+    "vedismm",
+    "social-media",
+    "smm"
+  ],
+  "files": [
+    "src",
+    "README.md",
+    "README.ru.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node tests/domain.test.js && node tests/submission.test.js",
+    "lint": "node tests/static-analysis.test.js",
+    "pack:check": "bash scripts/package.sh --check"
+  },
+  "peerDependencies": {
+    "directus": ">=10.10.0 <12.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
