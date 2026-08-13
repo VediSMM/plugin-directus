@@ -30,12 +30,6 @@ function fromItem(item, options = {}) {
     options: {
       tracking: normalizeTracking(options),
     },
-    metadata: {
-      cms: 'directus',
-      collection: options.collection || 'unknown',
-      source_id: String(item.id || ''),
-      source_version: item.date_updated || item.date_created || item.updated_at || '1',
-    },
   };
 }
 

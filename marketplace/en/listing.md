@@ -5,7 +5,7 @@ VediSMM connects Directus collections with social media publishing. Authenticate
 ## Highlights
 
 - Endpoint extension for Directus 10.10 and Directus 11.
-- Maps title/name, body/content/description, public URL and collection metadata to VediSMM draft input.
+- Maps title/name, body/content/description, public URL, selected destinations and tracking options to the strict VediSMM draft input.
 - Uses environment variables for API base URL and token.
 - Checks Directus accountability user and CSRF token.
 - npm artifact validation and Docker smoke checks.

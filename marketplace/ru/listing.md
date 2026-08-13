@@ -5,7 +5,7 @@ VediSMM связывает коллекции Directus с публикацией
 ## Возможности
 
 - Endpoint extension для Directus 10.10 и Directus 11.
-- Маппинг title/name, body/content/description, публичного URL и collection metadata в draft input VediSMM.
+- Маппинг title/name, body/content/description, публичного URL, выбранных получателей и tracking options в строгий draft input VediSMM.
 - API base URL и токен задаются через environment variables.
 - Проверка Directus accountability user и CSRF token.
 - Проверка npm artifact и Docker smoke.

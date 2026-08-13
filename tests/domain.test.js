@@ -47,8 +47,9 @@ assert.equal(draft.link, 'https://example.test/articles/directus-vedismm');
 assert.deepEqual(draft.account_ids, [101]);
 assert.deepEqual(draft.group_ids, [201]);
 assert.deepEqual(draft.media_ids, [301]);
-assert.equal(draft.metadata.cms, 'directus');
-assert.equal(draft.metadata.collection, 'articles');
+assert.deepEqual(Object.keys(draft).sort(), [
+  'account_ids', 'content', 'group_ids', 'link', 'media_ids', 'options', 'title',
+]);
 assert.deepEqual(draft.options, { tracking: { shorten_links: true, add_source: true } });
 assert.deepEqual(mapper.fromItem({ id: 1 }, { shortenLinks: false, addSource: true }).options,
   { tracking: { shorten_links: false, add_source: false } });
