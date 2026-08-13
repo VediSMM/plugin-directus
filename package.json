@@ -3,11 +3,26 @@
   "version": "1.0.0",
   "description": "Send Directus items to VediSMM drafts and publish queues.",
   "license": "MIT",
-  "main": "src/index.js",
+  "main": "dist/api.js",
   "directus:extension": {
-    "type": "endpoint",
-    "path": "src/index.js",
-    "source": "src/index.js",
+    "type": "bundle",
+    "path": {
+      "app": "dist/app.js",
+      "api": "dist/api.js"
+    },
+    "entries": [
+      {
+        "type": "endpoint",
+        "name": "vedismm",
+        "source": "src/endpoint.js"
+      },
+      {
+        "type": "module",
+        "name": "vedismm-settings",
+        "source": "src/module/index.mjs"
+      }
+    ],
+    "partial": false,
     "host": "^10.10.0 || ^11.0.0"
   },
   "keywords": [
@@ -18,18 +33,31 @@
     "smm"
   ],
   "files": [
-    "src",
+    "dist",
     "README.md",
     "README.ru.md",
     "LICENSE"
   ],
   "scripts": {
-    "test": "node tests/domain.test.js && node tests/submission.test.js",
+    "build": "directus-extension build",
+    "test": "node tests/domain.test.js && node tests/submission.test.js && node tests/admin-ui.test.js",
     "lint": "node tests/static-analysis.test.js",
     "pack:check": "bash scripts/package.sh --check"
   },
+  "devDependencies": {
+    "@directus/extensions-sdk": "18.0.2",
+    "@vue/test-utils": "2.4.6",
+    "jsdom": "26.1.0",
+    "rollup": "npm:@rollup/wasm-node@4.59.0",
+    "vue": "3.5.41"
+  },
   "peerDependencies": {
     "directus": ">=10.10.0 <12.0.0"
+  },
+  "peerDependenciesMeta": {
+    "directus": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=18.0.0"

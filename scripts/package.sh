@@ -6,7 +6,8 @@ DIST_DIR="$ROOT/dist"
 
 required_files=(
   "package.json"
-  "src/index.js"
+  "src/module/index.mjs"
+  "src/module/TrackingSettings.mjs"
   "src/endpoint.js"
   "src/services/submission-service.js"
   "docs/en/guide.md"
@@ -36,13 +37,21 @@ mkdir -p "$DIST_DIR"
 rm -f "$DIST_DIR"/*.tgz
 (
   cd "$ROOT"
+  npm run build >/dev/null
   NPM_CONFIG_CACHE="$ROOT/.npm-cache" npm pack --pack-destination "$DIST_DIR" >/dev/null
 )
 
 archive="$(find "$DIST_DIR" -maxdepth 1 -name '*.tgz' -print -quit)"
 [[ -n "$archive" ]] || fail "npm pack did not produce a tarball"
 entries="$(tar -tzf "$archive")"
-[[ "$entries" == *"package/src/services/vedismm-gateway.js"* ]] || fail "archive misses gateway"
+[[ "$entries" == *"package/dist/api.js"* ]] || fail "archive misses bundled API endpoint"
+[[ "$entries" == *"package/dist/app.js"* ]] || fail "archive misses bundled admin module"
 [[ "$entries" != *"package/tests/"* ]] || fail "archive contains tests"
+tar -xOf "$archive" package/dist/api.js | grep -q 'vedismm_permission_denied' || fail "API bundle misses permission guard"
+tar -xOf "$archive" package/dist/app.js | grep -q 'vedismm-add-source' || fail "app bundle misses tracking controls"
+tar -xOf "$archive" package/dist/app.js | grep -q 'vedismm-settings' || fail "app bundle misses module registration"
+if tar -xOf "$archive" package/dist/api.js package/dist/app.js | grep -Eq 'configured-token|/Users/|/home/'; then
+  fail "bundle leaks a token fixture or local path"
+fi
 
 printf 'Built %s\n' "$archive"

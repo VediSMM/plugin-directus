@@ -7,6 +7,8 @@ const requiredFiles = [
   'src/services/idempotency.js',
   'src/services/vedismm-gateway.js',
   'src/services/submission-service.js',
+  'src/module/index.mjs',
+  'src/module/TrackingSettings.mjs',
 ];
 
 for (const file of requiredFiles) {
@@ -15,7 +17,10 @@ for (const file of requiredFiles) {
 
 const pkg = JSON.parse(read('package.json'));
 assert.equal(pkg.name, '@vedismm/directus-extension-vedismm');
-assert.equal(pkg['directus:extension'].type, 'endpoint');
+assert.equal(pkg['directus:extension'].type, 'bundle');
+assert.deepEqual(pkg['directus:extension'].path, { app: 'dist/app.js', api: 'dist/api.js' });
+assert.ok(pkg['directus:extension'].entries.some((entry) => entry.type === 'endpoint' && entry.name === 'vedismm'));
+assert.ok(pkg['directus:extension'].entries.some((entry) => entry.type === 'module' && entry.name === 'vedismm-settings'));
 assert.ok(pkg.keywords.includes('directus-extension'));
 assert.ok(pkg.peerDependencies.directus.includes('<12.0.0'));
 
@@ -32,6 +37,8 @@ const draft = mapper.fromItem({
   accountIds: ['101', '101'],
   groupIds: ['201'],
   mediaIds: ['301'],
+  shortenLinks: true,
+  addSource: true,
 });
 
 assert.equal(draft.title, 'Directus & VediSMM');
@@ -42,6 +49,15 @@ assert.deepEqual(draft.group_ids, [201]);
 assert.deepEqual(draft.media_ids, [301]);
 assert.equal(draft.metadata.cms, 'directus');
 assert.equal(draft.metadata.collection, 'articles');
+assert.deepEqual(draft.options, { tracking: { shorten_links: true, add_source: true } });
+assert.deepEqual(mapper.fromItem({ id: 1 }, { shortenLinks: false, addSource: true }).options,
+  { tracking: { shorten_links: false, add_source: false } });
+for (const rejected of [1, 'true', '1', null, undefined]) {
+  assert.deepEqual(mapper.fromItem({ id: 1 }, { shortenLinks: rejected, addSource: true }).options,
+    { tracking: { shorten_links: false, add_source: false } });
+}
+const unchanged = 'https://example.test/a?utm_source=old&utm_term=first&utm_term=second#frag';
+assert.equal(mapper.fromItem({ id: 1, body: unchanged }, { shortenLinks: true, addSource: true }).content, unchanged);
 
 const idempotency = require('../src/services/idempotency');
 assert.equal(
