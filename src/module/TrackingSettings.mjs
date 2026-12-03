@@ -37,6 +37,11 @@ export const TrackingSettings = {
 
     return () => h('main', {}, [
       h('h1', {}, 'VediSMM link tracking'),
+      h('p', {}, [
+        h('a', { href: 'https://vedismm.ru/app/accounts' }, 'Connected accounts'), ' · ',
+        h('a', { href: 'https://vedismm.ru/app/calendar' }, 'Calendar'), ' · ',
+        h('a', { href: 'https://vedismm.ru/app/calendar/import' }, 'Import CSV'),
+      ]),
       h('form', { onSubmit: submit }, [
         h('label', { for: 'vedismm-shorten-links' }, [
           h('input', {
