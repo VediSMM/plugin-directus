@@ -5,7 +5,10 @@ import logo from './logo.mjs';
 
 export function normalize(value = {}) {
   const shortenLinks = value.shortenLinks === true;
-  return { shortenLinks, addSource: shortenLinks && value.addSource === true };
+  return {
+    shortenLinks, addSource: shortenLinks && value.addSource === true,
+    ...(value.vkMessageButton === true ? { vkMessageButton: true } : {}),
+  };
 }
 
 export const TrackingSettings = {
@@ -63,7 +66,7 @@ export const TrackingSettings = {
     }, title);
     const field = (id, key, label, help, disabled) => h('div', [
       h(Checkbox, {
-        id, label, modelValue: settings.value[key], disabled: locked() || disabled,
+        id, label, modelValue: settings.value[key] === true, disabled: locked() || disabled,
         'onUpdate:modelValue': (value) => update(key, value),
         'aria-describedby': id + '-help',
       }),
@@ -91,6 +94,7 @@ export const TrackingSettings = {
             !['loading', 'loadError'].includes(status.value) && h('p', [
               configured.value ? t.configured : t.missing, ' ', link('/app/api', t.token),
             ]),
+            field('vedismm-vk-button', 'vkMessageButton', t.vkButton, t.vkHelp, false),
             field('vedismm-shorten-links', 'shortenLinks', t.shorten, t.shortenHelp, false),
             field('vedismm-add-source', 'addSource', t.source,
               settings.value.shortenLinks ? t.sourceHelp : t.disabledHelp, !settings.value.shortenLinks),

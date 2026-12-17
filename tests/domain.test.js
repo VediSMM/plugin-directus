@@ -1,4 +1,9 @@
 const { assert, exists, read } = require('./helpers');
+const mapButton = require('../src/services/content-mapper').fromItem;
+assert.equal(mapButton({ id: 1 }, { vkMessageButton: true }).vk_message_button, true);
+assert.equal(mapButton({ id: 1 }, { vk_message_button: true }).vk_message_button, true);
+assert.equal(mapButton({ id: 1 }, { vkMessageButton: 'false' }).vk_message_button, undefined);
+
 
 const requiredFiles = [
   'src/index.js',

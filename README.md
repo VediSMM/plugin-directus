@@ -1,4 +1,4 @@
-# VediSMM for Directus · 1.3.0
+# VediSMM for Directus · 1.4.0
 
 Set link defaults for new drafts in the VediSMM admin page. Saving settings or content in Directus does not publish anything. Your integration creates a draft through `POST /vedismm/submit`. Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to schedule posts.
 
@@ -15,3 +15,7 @@ Open VediSMM to check whether a token is configured on the server. Follow the [g
 ## Development
 
 Run `npm ci --ignore-scripts`, `npm test`, `npm run lint` and `npm run pack:check`. The archive is written to `dist/`. Use GitHub Issues for support and the repository security policy for private reports.
+
+## VK “Message community” button
+
+Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.

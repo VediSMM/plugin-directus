@@ -41,3 +41,9 @@ Check `postId` and `status` in the response. The `draft` action only creates a d
 For token errors check the environment variable and scopes. Reconnect inactive destinations under [Connected accounts](https://vedismm.ru/app/accounts). If the social network is unavailable, check again later. Review the calendar before resending to avoid duplicate posts.
 
 [CSV import](https://vedismm.ru/app/calendar/import) · [API reference](https://vedismm.ru/docs/api) · [Directus Marketplace](https://directus.com/extensions)
+
+## VK “Message community” button
+
+Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.
+
+Override the saved preference on `POST /vedismm/submit` with a boolean `selection.vkMessageButton`.

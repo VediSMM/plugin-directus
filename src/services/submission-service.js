@@ -14,7 +14,8 @@ module.exports = function createSubmissionService({ gateway, installId = 'direct
 
     const version = item.date_updated || item.date_created || item.updated_at || '1';
     const draftInput = mapper.fromItem(item, options);
-    const draftKey = idempotency.forAction(installId, options.collection || 'unknown', item.id, version, 'draft');
+    const draftKey = idempotency.forAction(installId, options.collection || 'unknown', item.id, version, 'draft')
+      + (draftInput.vk_message_button ? ':vk-message' : '');
     const draftResponse = await gateway.createDraft(draftInput, draftKey);
     const postId = draftResponse.body?.data?.id || 0;
     const postVersion = draftResponse.body?.data?.version || 1;
