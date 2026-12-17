@@ -29,7 +29,7 @@ module.exports = function registerEndpoint(router, context) {
   router.put('/settings', async (req, res, next) => {
     try {
       if (!isAdmin(req)) return res.status(403).json({ error: 'vedismm_permission_denied' });
-      const value = publicSettings(normalizeTracking(req.body || {}));
+      const value = publicSettings(req.body || {});
       await settingsStore.set(value);
       res.json(value);
     } catch (error) {
@@ -70,6 +70,8 @@ module.exports = function registerEndpoint(router, context) {
         publicUrl,
         accountIds: selection.accountIds || selection.account_ids || [],
         groupIds: selection.groupIds || selection.group_ids || [],
+        ...((selection.vkMessageButton ?? selection.vk_message_button ?? saved.vkMessageButton) === true
+          ? { vkMessageButton: true } : {}),
         mediaIds: selection.mediaIds || selection.media_ids || [],
         shortenLinks: tracking.shorten_links,
         addSource: tracking.add_source,
@@ -96,10 +98,12 @@ function own(value, camel, snake) {
   return Object.prototype.hasOwnProperty.call(value, camel) || Object.prototype.hasOwnProperty.call(value, snake);
 }
 
-function publicSettings(tracking) {
-  return { shortenLinks: tracking.shorten_links, addSource: tracking.add_source };
+function publicSettings(settings) {
+  const tracking = normalizeTracking(settings);
+  return { shortenLinks: tracking.shorten_links, addSource: tracking.add_source,
+    ...(settings.vkMessageButton === true ? { vkMessageButton: true } : {}) };
 }
 
 async function readSettings(store) {
-  return publicSettings(normalizeTracking(await store.get() || {}));
+  return publicSettings(await store.get() || {});
 }
