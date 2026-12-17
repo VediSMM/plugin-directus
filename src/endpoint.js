@@ -20,7 +20,7 @@ module.exports = function registerEndpoint(router, context) {
   router.get('/settings', async (req, res, next) => {
     try {
       if (!isAdmin(req)) return res.status(403).json({ error: 'vedismm_permission_denied' });
-      res.json(await readSettings(settingsStore));
+      res.json({ ...await readSettings(settingsStore), tokenConfigured: gateway.configured });
     } catch (error) {
       next(error);
     }
@@ -50,6 +50,9 @@ module.exports = function registerEndpoint(router, context) {
       }
 
       const { collection, itemId, action = 'draft', selection = {}, publicUrl } = req.body || {};
+      if (typeof collection !== 'string' || !collection || collection.startsWith('directus_') || collection === 'vedismm_extension_settings') {
+        return res.status(400).json({ error: 'vedismm_invalid_collection' });
+      }
       const ItemsService = context.services.ItemsService;
       const service = new ItemsService(collection, {
         schema: req.schema || await context.getSchema(),

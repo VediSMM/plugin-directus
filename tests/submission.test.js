@@ -104,6 +104,10 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
   assert.deepEqual(received.body.options, { tracking: { shorten_links: true, add_source: true } });
   assert.equal(response.body.postId, 501);
 
+  const system = responder();
+  await handlers['POST /submit']({ ...req, body: { collection: 'directus_users', itemId: 1 } }, system, (error) => { throw error; });
+  assert.equal(system.statusCode, 400);
+
   const denied = responder();
   await handlers['POST /submit']({ accountability: null, headers: {}, body: {} }, denied, (error) => { throw error; });
   assert.equal(denied.statusCode, 403);
@@ -130,7 +134,7 @@ const service = createSubmissionService({ gateway, installId: 'install-abc' });
   assert.deepEqual(update.body, { shortenLinks: false, addSource: false });
   const get = responder();
   await handlers['GET /settings']({ accountability: { user: 'admin-1', admin: true } }, get, (error) => { throw error; });
-  assert.deepEqual(get.body, { shortenLinks: false, addSource: false });
+  assert.deepEqual(get.body, { shortenLinks: false, addSource: false, tokenConfigured: true });
 
   console.log('Directus submission tests passed.');
 })().catch((error) => {

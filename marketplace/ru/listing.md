@@ -1,17 +1,7 @@
-# VediSMM — items Directus в черновики соцсетей
+# Черновики для соцсетей из Directus
 
-VediSMM связывает коллекции Directus с публикацией в соцсетях. Авторизованные пользователи Directus могут отправлять items в черновики или очереди публикации VediSMM через endpoint extension.
+В разделе «ВедиSMM» задайте правила для ссылок в новых черновиках. Сохранение настроек или записи в Directus ничего не публикует. Черновик создаёт ваш код через `POST /vedismm/submit`. Запланировать публикацию можно в [календаре ВедиSMM](https://vedismm.ru/app/calendar).
 
-## Возможности
+Настройте короткие ссылки и метки источника для каждой соцсети. Подсказки и сообщения о сохранении доступны на русском и английском языках.
 
-- Endpoint extension для Directus 10.10 и Directus 11.
-- Маппинг title/name, body/content/description, публичного URL, выбранных получателей и tracking options в строгий draft input VediSMM.
-- API base URL и токен задаются через environment variables.
-- Проверка Directus accountability user и CSRF token.
-- Проверка npm artifact и Docker smoke.
-
-## Требования
-
-Для работы нужен аккаунт VediSMM и персональный токен доступа. VediSMM — внешний сервис для планирования и публикации контента в соцсетях.
-
-Маркетплейс: [Directus Marketplace](https://directus.com/extensions).
+Потребуются Directus 10.10–10.x / 11, доступ к серверу, аккаунт внешнего сервиса ВедиSMM и токен API. Токен хранится на сервере. Нужны права администратора Directus. Укажите свою коллекцию и первичный ключ записи в `itemId`. Системные коллекции `directus_*` недоступны для отправки.

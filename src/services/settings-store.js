@@ -16,7 +16,10 @@ module.exports = function createSettingsStore(database) {
             table.text('value').notNullable();
           });
         }
-      })();
+      })().catch((error) => {
+        initialized = undefined;
+        throw error;
+      });
     }
     return initialized;
   }

@@ -18,7 +18,8 @@ services:
     ports:
       - "18095:8055"
     volumes:
-      - ./src:/directus/extensions/endpoints/vedismm:ro
+      - ./package.json:/directus/extensions/directus-extension-vedismm/package.json:ro
+      - ./dist:/directus/extensions/directus-extension-vedismm/dist:ro
 
   postgres:
     image: postgres:16

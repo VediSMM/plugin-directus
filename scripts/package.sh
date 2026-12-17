@@ -46,7 +46,12 @@ archive="$(find "$DIST_DIR" -maxdepth 1 -name '*.tgz' -print -quit)"
 entries="$(tar -tzf "$archive")"
 [[ "$entries" == *"package/dist/api.js"* ]] || fail "archive misses bundled API endpoint"
 [[ "$entries" == *"package/dist/app.js"* ]] || fail "archive misses bundled admin module"
-[[ "$entries" != *"package/tests/"* ]] || fail "archive contains tests"
+for guide in ru en; do
+  [[ "$entries" == *"package/docs/$guide/guide.md"* ]] || fail "archive misses $guide guide"
+done
+if grep -Eq '(^|/)(tests|node_modules|[.]env|[.]git|[.]npm-cache)(/|$)|[.]tgz$' <<<"$entries"; then
+  fail "archive contains development or private files"
+fi
 tar -xOf "$archive" package/dist/api.js | grep -q 'vedismm_permission_denied' || fail "API bundle misses permission guard"
 tar -xOf "$archive" package/dist/app.js | grep -q 'vedismm-add-source' || fail "app bundle misses tracking controls"
 tar -xOf "$archive" package/dist/app.js | grep -q 'vedismm-settings' || fail "app bundle misses module registration"

@@ -1,5 +1,7 @@
-import { h, onMounted, ref } from 'vue';
-import { useApi } from '@directus/extensions-sdk';
+import { h, onMounted, ref, resolveComponent } from 'vue';
+import { useApi, useStores } from '@directus/extensions-sdk';
+import messages from './messages.mjs';
+import logo from './logo.mjs';
 
 export function normalize(value = {}) {
   const shortenLinks = value.shortenLinks === true;
@@ -14,61 +16,99 @@ export const TrackingSettings = {
   },
   setup(props) {
     const api = props.loadSettings && props.saveSettings ? null : useApi();
+    const user = api && useStores().useUserStore();
     const load = props.loadSettings || (async () => (await api.get('/vedismm/settings')).data);
     const save = props.saveSettings || (async (value) => api.put('/vedismm/settings', value));
     const settings = ref(normalize());
-    const status = ref('');
+    const configured = ref(false);
+    const status = ref('loading');
+    const PrivateView = resolveComponent('private-view');
+    const Checkbox = resolveComponent('v-checkbox');
+    const Button = resolveComponent('v-button');
 
-    onMounted(async () => { settings.value = normalize(await load()); });
-    const setShorten = (event) => {
-      const shortenLinks = event.target.checked === true;
-      settings.value = { shortenLinks, addSource: shortenLinks && settings.value.addSource };
-    };
-    const setSource = (event) => {
-      settings.value = { ...settings.value, addSource: settings.value.shortenLinks && event.target.checked === true };
-    };
-    const submit = async (event) => {
+    async function reload() {
+      status.value = 'loading';
+      try {
+        const data = await load();
+        settings.value = normalize(data);
+        configured.value = data.tokenConfigured === true;
+        status.value = '';
+      } catch {
+        status.value = 'loadError';
+      }
+    }
+    onMounted(reload);
+
+    const locked = () => ['loading', 'loadError', 'saving'].includes(status.value);
+    function update(key, value) {
+      if (locked()) return;
+      settings.value = normalize({ ...settings.value, [key]: value });
+      status.value = '';
+    }
+    async function submit(event) {
       event.preventDefault();
-      const value = normalize(settings.value);
-      await save(value);
-      settings.value = value;
-      status.value = 'Saved';
-    };
+      if (locked()) return;
+      status.value = 'saving';
+      try {
+        await save(normalize(settings.value));
+        status.value = 'saved';
+      } catch {
+        status.value = 'saveError';
+      }
+    }
 
-    return () => h('main', {}, [
-      h('h1', {}, 'VediSMM link tracking'),
-      h('p', {}, [
-        h('a', { href: 'https://vedismm.ru/app/accounts' }, 'Connected accounts'), ' · ',
-        h('a', { href: 'https://vedismm.ru/app/calendar' }, 'Calendar'), ' · ',
-        h('a', { href: 'https://vedismm.ru/app/calendar/import' }, 'Import CSV'),
-      ]),
-      h('form', { onSubmit: submit }, [
-        h('label', { for: 'vedismm-shorten-links' }, [
-          h('input', {
-            id: 'vedismm-shorten-links', type: 'checkbox', checked: settings.value.shortenLinks,
-            onChange: setShorten, 'aria-describedby': 'vedismm-shorten-help',
-          }), ' Shorten links',
-        ]),
-        h('p', { id: 'vedismm-shorten-help' }, 'Create a separate short link for each target network.'),
-        h('label', { for: 'vedismm-add-source' }, [
-          h('input', {
-            id: 'vedismm-add-source', type: 'checkbox', checked: settings.value.addSource,
-            disabled: !settings.value.shortenLinks, onChange: setSource,
-            'aria-describedby': 'vedismm-source-help-en vedismm-source-help-ru',
-          }), ' Add network source',
-        ]),
-        h('p', { id: 'vedismm-source-help-en', lang: 'en' },
-          'When non-empty utm_source is absent, VediSMM adds utm_source=<network> and preserves existing utm_term. '
-          + 'When utm_source exists, VediSMM preserves it and replaces all existing utm_term values (or adds one) '
-          + 'with exactly one utm_term=<network>. Other query parameters, encoded values, their order, and the fragment remain unchanged.'),
-        h('p', { id: 'vedismm-source-help-ru', lang: 'ru' },
-          'Если непустой utm_source отсутствует, ВедиSMM добавляет utm_source=<network> и сохраняет существующий utm_term. '
-          + 'Если utm_source уже есть, ВедиSMM сохраняет его, а все значения utm_term заменяет (или добавляет одно) '
-          + 'ровно одним utm_term=<network>. Остальные query-параметры, encoded values, их порядок и fragment остаются без изменений.'),
-        h('button', { type: 'submit' }, 'Save'),
-        h('output', { 'aria-live': 'polite' }, status.value),
-      ]),
+    const link = (path, title) => h('a', {
+      href: 'https://vedismm.ru' + path, target: '_blank', rel: 'noopener noreferrer',
+      style: { textDecoration: 'underline', textUnderlineOffset: '3px' },
+    }, title);
+    const field = (id, key, label, help, disabled) => h('div', [
+      h(Checkbox, {
+        id, label, modelValue: settings.value[key], disabled: locked() || disabled,
+        'onUpdate:modelValue': (value) => update(key, value),
+        'aria-describedby': id + '-help',
+      }),
+      h('p', { id: id + '-help', style: { margin: '4px 0 0 32px' } }, help),
     ]);
+    const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px' };
+
+    return () => {
+      const t = messages(user?.language || user?.currentUser?.language || document.documentElement.lang);
+      const error = status.value === 'loadError' || status.value === 'saveError';
+      return h(PrivateView, { title: t.brand }, {
+        'title-outer:prepend': () => h('img', { src: logo, width: 36, height: 36, alt: '' }),
+        default: () => h('section', {
+          lang: t.lang,
+          style: { padding: '12px var(--content-padding, 24px) 32px', maxWidth: '740px', overflowWrap: 'anywhere' },
+        }, [
+          h('form', {
+            onSubmit: submit, 'aria-busy': ['loading', 'saving'].includes(status.value),
+            style: { display: 'grid', gap: '22px' },
+          }, [
+            h('div', [
+              h('h2', { class: 'type-title', style: { marginBottom: '6px' } }, t.title),
+              h('p', t.intro),
+            ]),
+            !['loading', 'loadError'].includes(status.value) && h('p', [
+              configured.value ? t.configured : t.missing, ' ', link('/app/api', t.token),
+            ]),
+            field('vedismm-shorten-links', 'shortenLinks', t.shorten, t.shortenHelp, false),
+            field('vedismm-add-source', 'addSource', t.source,
+              settings.value.shortenLinks ? t.sourceHelp : t.disabledHelp, !settings.value.shortenLinks),
+            h('div', { style: row }, [
+              status.value === 'loadError'
+                ? h(Button, { key: 'retry', type: 'button', onClick: reload }, () => t.retry)
+                : h(Button, { key: 'save', type: 'submit', disabled: locked(), loading: status.value === 'saving' }, () => t.save),
+              h('div', { role: error ? 'alert' : 'status', style: error ? { color: 'var(--theme--danger, var(--danger))' } : {} },
+                t[status.value] || ''),
+            ]),
+          ]),
+          h('nav', { style: { ...row, marginTop: '24px' } }, [
+            link('/app/accounts', t.accounts), link('/app/calendar', t.calendar),
+            link('/app/calendar/import', t.importCsv), link('/plugins#directus', t.guide),
+          ]),
+        ]),
+      });
+    };
   },
 };
 

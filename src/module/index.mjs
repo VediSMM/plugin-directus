@@ -1,11 +1,15 @@
 import { TrackingSettings } from './TrackingSettings.mjs';
+import messages from './messages.mjs';
 
 export default {
   id: 'vedismm-settings',
-  name: 'VediSMM',
+  get name() {
+    return messages(globalThis.document?.documentElement.lang).brand;
+  },
   icon: 'link',
   routes: [{ path: '', component: TrackingSettings }],
   preRegisterCheck(user) {
-    return user?.admin_access === true;
+    // Directus 11 resolves policies on the user. Directus 10 uses the role.
+    return (user?.admin_access ?? user?.role?.admin_access) === true;
   },
 };

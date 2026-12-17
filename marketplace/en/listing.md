@@ -1,17 +1,7 @@
-# VediSMM — Directus items to social media drafts
+# VediSMM for Directus
 
-VediSMM connects Directus collections with social media publishing. Authenticated Directus users can send items to VediSMM drafts or publish queues through an endpoint extension.
+Set link defaults for new drafts in the VediSMM admin page. Saving settings or content in Directus does not publish anything. Your integration creates a draft through `POST /vedismm/submit`. Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to schedule posts.
 
-## Highlights
+Configure short links and network attribution with English and Russian help and save feedback.
 
-- Endpoint extension for Directus 10.10 and Directus 11.
-- Maps title/name, body/content/description, public URL, selected destinations and tracking options to the strict VediSMM draft input.
-- Uses environment variables for API base URL and token.
-- Checks Directus accountability user and CSRF token.
-- npm artifact validation and Docker smoke checks.
-
-## Requirements
-
-This extension requires a VediSMM account and a personal access token. VediSMM is an external service used to schedule and publish social media content.
-
-Marketplace URL: [Directus Marketplace](https://directus.com/extensions).
+Requires Directus 10.10–10.x / 11, server access, a VediSMM account and a server-side API token. VediSMM is an external service for scheduling and publishing social media posts. Use Directus administrator credentials. Specify a custom collection and its item primary key in `itemId`. System collections under `directus_*` are excluded.
