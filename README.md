@@ -1,4 +1,4 @@
-# VediSMM for Directus · 1.4.0
+# VediSMM for Directus · 1.4.1
 
 Set link defaults for new drafts in the VediSMM admin page. Saving settings or content in Directus does not publish anything. Your integration creates a draft through `POST /vedismm/submit`. Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to schedule posts.
 
@@ -19,3 +19,7 @@ Run `npm ci --ignore-scripts`, `npm test`, `npm run lint` and `npm run pack:chec
 ## VK “Message community” button
 
 Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.
+
+## Request limits
+
+Authenticated requests send `plugin-directus` in `X-VediSMM-Client`. API, MCP, SDK and plugin requests share a per-user quota. On HTTP 429, wait for the number of seconds in `Retry-After`. Check usage in the [dashboard](https://vedismm.ru/app/api).
