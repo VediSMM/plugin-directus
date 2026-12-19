@@ -1,6 +1,6 @@
 {
   "name": "@vedismm/directus-extension-vedismm",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Send Directus items to VediSMM drafts and publish queues.",
   "license": "MIT",
   "main": "dist/api.js",
