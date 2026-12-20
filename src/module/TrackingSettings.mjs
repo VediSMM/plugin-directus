@@ -92,7 +92,7 @@ export const TrackingSettings = {
               h('p', t.intro),
             ]),
             !['loading', 'loadError'].includes(status.value) && h('p', [
-              configured.value ? t.configured : t.missing, ' ', link('/app/api', t.token),
+              configured.value ? t.configured : t.missing, ' ', link('/app/api', t.token), ' · ', link('/app/audience', t.audience),
             ]),
             field('vedismm-vk-button', 'vkMessageButton', t.vkButton, t.vkHelp, false),
             field('vedismm-shorten-links', 'shortenLinks', t.shorten, t.shortenHelp, false),
