@@ -1,4 +1,4 @@
-# VediSMM for Directus · 1.4.1
+# VediSMM for Directus · 1.5.0
 
 Set link defaults for new drafts in the VediSMM admin page. Saving settings or content in Directus does not publish anything. Your integration creates a draft through `POST /vedismm/submit`. Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to schedule posts.
 
@@ -23,3 +23,9 @@ Opt in when creating a draft. Choose a VK ID community with messages enabled and
 ## Request limits
 
 Authenticated requests send `plugin-directus` in `X-VediSMM-Client`. API, MCP, SDK and plugin requests share a per-user quota. On HTTP 429, wait for the number of seconds in `Retry-After`. Check usage in the [dashboard](https://vedismm.ru/app/api).
+
+## Audience
+
+Choose “View audience report” in the VediSMM panel and sign in to your [workspace](https://vedismm.ru/app/audience). Review followers or members by network and account, 1/7/30-day changes, history and Excel export. Opening the link requires no token changes.
+
+For server integrations, use `getAudienceReport` with `days` (7, 30 or 90), optional `accountId` and `page` (starting at 1). `GET /api/v1/analytics/audience-report` requires `analytics:read`. Keep the token on the server and restrict report access to the workspace owner. Request the next page when `has_more` is true. `null` means a measurement is unavailable.
