@@ -1,4 +1,4 @@
-# VediSMM for Directus · 1.5.0
+# VediSMM for Directus · 1.5.1
 
 Set link defaults for new drafts in the VediSMM admin page. Saving settings or content in Directus does not publish anything. Your integration creates a draft through `POST /vedismm/submit`. Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to schedule posts.
 
