@@ -83,7 +83,7 @@ module.exports = function registerEndpoint(router, context) {
       res.json(result);
     } catch (error) {
       if (error instanceof createGateway.ApiError) {
-        return res.status(error.code === 'inactive_account' ? 422 : 502).json({ error: error.toResponse() });
+        return res.status(error.code === 'community_token_restricted' ? 403 : error.code === 'inactive_account' ? 422 : 502).json({ error: error.toResponse() });
       }
       next(error);
     }
